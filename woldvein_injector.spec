@@ -45,6 +45,7 @@ a = Analysis(
         'injector_core.emergency_stop',
         'injector_core.overlay_controller',
         'injector_core.log_enhancer',
+        'psutil',
         'tkinter',
         'tkinter.ttk',
         'tkinter.scrolledtext',
