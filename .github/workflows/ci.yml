@@ -32,7 +32,7 @@ jobs:
 
       - name: 运行测试
         run: |
-          python tests/test_core.py
+          python -m unittest discover -s tests -v
 
   # 代码语法检查
   lint:
