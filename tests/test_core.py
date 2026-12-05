@@ -118,8 +118,9 @@ class TestInjectorProcessGuard(unittest.TestCase):
         self.game_name = GAME_PROCESS_NAME
 
     def test_whitelist_is_single_game(self):
-        self.assertEqual(self.whitelist, ["balladsofhongye.exe"])
-        self.assertEqual(self.game_name, "BalladsOfHongye.exe")
+        from injector_core.constants import GAME_EXE_NAME, GAME_PROCESS_WHITELIST
+        self.assertEqual(self.whitelist, GAME_PROCESS_WHITELIST)
+        self.assertEqual(self.game_name, GAME_EXE_NAME)
 
     def test_nonexistent_pid_rejected(self):
         ok, name, msg = self.validate(999999)

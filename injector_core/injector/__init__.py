@@ -32,6 +32,7 @@ import ctypes
 from ctypes import wintypes
 
 from ..logger import log, log_success, log_error, log_warning
+from ..constants import GAME_EXE_NAME, GAME_PROCESS_WHITELIST, STEAM_APP_ID
 
 # Windows API
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -82,12 +83,10 @@ WAIT_TIMEOUT = 0x00000102
 WAIT_FAILED = 0xFFFFFFFF
 STILL_ACTIVE = 259
 
-GAME_PROCESS_NAME = "BalladsOfHongye.exe"
+GAME_PROCESS_NAME = GAME_EXE_NAME
 
 # 进程白名单：只允许注入到这些进程（防止误注入其他程序）
-PROCESS_WHITELIST = [
-    "balladsofhongye.exe",  # 平野孤鸿 主程序
-]
+PROCESS_WHITELIST = GAME_PROCESS_WHITELIST
 
 
 def _toolhelp_processes():
@@ -460,7 +459,7 @@ def inject_dll(pid, dll_path):
         return False, f"DLL注入异常: {e}"
 
 
-def launch_game(steam_app_id="2656540"):
+def launch_game(steam_app_id=STEAM_APP_ID):
     """通过Steam协议启动游戏"""
     import subprocess
     try:
