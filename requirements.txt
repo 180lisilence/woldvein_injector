@@ -1,0 +1,4 @@
+# woldvein Injector 运行期依赖
+# 标准库：ctypes / json / threading / subprocess / tempfile 等无需安装
+# psutil 为可选增强（进程枚举/存活判定/诊断信息），缺失时各模块自动降级到 Toolhelp32 与裸接口
+psutil>=5.9.0
