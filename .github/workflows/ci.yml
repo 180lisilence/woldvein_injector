@@ -49,7 +49,7 @@ jobs:
 
       - name: 编译检查所有 Python 文件
         run: |
-          $files = Get-ChildItem -Path src -Filter *.py -Recurse
+          $files = @(Get-ChildItem -Path injector_core -Filter *.py -Recurse) + @(Get-ChildItem -Path . -Filter *.py -File)
           $failed = @()
           foreach ($file in $files) {
             python -m py_compile $file.FullName

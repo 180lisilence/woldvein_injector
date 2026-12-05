@@ -10,17 +10,23 @@ block_cipher = None
 
 PROJECT_DIR = os.path.abspath(SPECPATH) if 'SPECPATH' in globals() else os.path.dirname(os.path.abspath(__file__))
 
+# 随行 DLL 由独立 DLL 编译作业产出，源码树/CI 检出可能不带 dist/。
+# 仅在 DLL 实际存在时打入；缺失时 EXE 仍可独立构建，DLL 作为 sidecar 单独分发。
+_datas = [
+    ('config.json', '.'),
+    # locales 必须随包：i18n 在 frozen 下从 sys._MEIPASS 读语言文件，
+    # 少这一项界面文案会回退成 key
+    ('locales', 'locales'),
+]
+_dll_src = os.path.join(PROJECT_DIR, 'dist', 'woldvein_trainer.dll')
+if os.path.isfile(_dll_src):
+    _datas.insert(0, ('dist/woldvein_trainer.dll', 'dist'))
+
 a = Analysis(
     ['main.py'],
     pathex=[PROJECT_DIR],
     binaries=[],
-    datas=[
-        ('dist/woldvein_trainer.dll', 'dist'),
-        ('config.json', '.'),
-        # locales 必须随包：i18n 在 frozen 下从 sys._MEIPASS 读语言文件，
-        # 少这一项界面文案会回退成 key
-        ('locales', 'locales'),
-    ],
+    datas=_datas,
     hiddenimports=[
         'injector_api',
         'injector_ui',
