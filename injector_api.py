@@ -52,6 +52,7 @@ from injector_core.injector import (  # noqa: E402
     launch_game,
     get_dll_path,
     get_process_modules,
+    get_process_modules_ex,
     GAME_PROCESS_NAME,
     PROCESS_WHITELIST,
 )
@@ -153,5 +154,6 @@ class InjectorService:
 __all__ = [
     "InjectorService", "VERSION", "PROTOCOL_VERSION", "PRODUCT_NAME", "DLL_NAME",
     "find_game_process", "inject_dll", "is_dll_injected", "launch_game",
-    "get_dll_path", "get_process_modules", "GAME_PROCESS_NAME", "PROCESS_WHITELIST",
+    "get_dll_path", "get_process_modules", "get_process_modules_ex",
+    "GAME_PROCESS_NAME", "PROCESS_WHITELIST",
 ]

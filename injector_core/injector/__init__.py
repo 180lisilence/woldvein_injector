@@ -207,11 +207,21 @@ def find_game_process():
     return None, None
 
 
-def get_process_modules(pid):
-    """
-    获取进程已加载的模块列表。
-    使用EnumProcessModulesEx+GetModuleFileNameExW（psapi.dll），
-    替代psutil.memory_maps()（Windows上权限要求高且不可靠）。
+class MODULEINFO(ctypes.Structure):
+    """psapi MODULEINFO：模块加载基址、镜像大小与入口点。"""
+    _fields_ = [
+        ("lpBaseOfDll", wintypes.LPVOID),
+        ("SizeOfImage", wintypes.DWORD),
+        ("EntryPoint", wintypes.LPVOID),
+    ]
+
+
+def get_process_modules_ex(pid):
+    """获取进程已加载模块的基址与镜像大小。
+
+    返回：
+        [{"name": 模块文件名, "base": 加载基址(int), "size": 镜像大小(int)}, ...]
+        取不到句柄或异常时返回空列表。
     """
     modules = []
     try:
@@ -220,7 +230,6 @@ def get_process_modules(pid):
         LIST_MODULES_ALL = 0x03
         MAX_PATH = 260
 
-        # 设置psapi函数原型
         psapi.EnumProcessModulesEx.argtypes = [
             wintypes.HANDLE, ctypes.POINTER(wintypes.HMODULE),
             wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), wintypes.DWORD
@@ -230,6 +239,11 @@ def get_process_modules(pid):
             wintypes.HANDLE, wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD
         ]
         psapi.GetModuleFileNameExW.restype = wintypes.DWORD
+        psapi.GetModuleInformation.argtypes = [
+            wintypes.HANDLE, wintypes.HMODULE,
+            ctypes.POINTER(MODULEINFO), wintypes.DWORD
+        ]
+        psapi.GetModuleInformation.restype = wintypes.BOOL
 
         from ..process_handle_cache import get_process_handle
         h, err = get_process_handle(pid, PROCESS_QUERY_INFORMATION | PROCESS_VM_READ)
@@ -241,14 +255,30 @@ def get_process_modules(pid):
             if psapi.EnumProcessModulesEx(h, arr, ctypes.sizeof(arr), ctypes.byref(needed), LIST_MODULES_ALL):
                 count = needed.value // ctypes.sizeof(wintypes.HMODULE)
                 buf = ctypes.create_unicode_buffer(MAX_PATH)
+                mi = MODULEINFO()
                 for i in range(count):
-                    if psapi.GetModuleFileNameExW(h, arr[i], buf, MAX_PATH):
-                        modules.append(os.path.basename(buf.value))
+                    if not psapi.GetModuleFileNameExW(h, arr[i], buf, MAX_PATH):
+                        continue
+                    if not psapi.GetModuleInformation(h, arr[i], ctypes.byref(mi), ctypes.sizeof(mi)):
+                        continue
+                    modules.append({
+                        "name": os.path.basename(buf.value),
+                        "base": int(mi.lpBaseOfDll or 0),
+                        "size": int(mi.SizeOfImage or 0),
+                    })
         except Exception as e:
             log_error(f"获取进程模块失败: {e}")
     except Exception as e:
         log_error(f"获取进程模块失败: {e}")
     return modules
+
+
+def get_process_modules(pid):
+    """
+    获取进程已加载的模块名列表（仅文件名，不含路径/基址）。
+    兼容旧调用；需要基址与镜像大小时请用 get_process_modules_ex。
+    """
+    return [m["name"] for m in get_process_modules_ex(pid)]
 
 
 def get_dll_path():
