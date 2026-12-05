@@ -460,10 +460,16 @@ def inject_dll(pid, dll_path):
 
 
 def launch_game(steam_app_id=STEAM_APP_ID):
-    """通过Steam协议启动游戏"""
-    import subprocess
+    """通过 Steam 协议启动游戏。
+
+    安全约束：AppID 仅允许数字（1~20 位），不经过 shell 解析，杜绝命令注入。
+    """
+    import re
+    if not re.fullmatch(r"\d{1,20}", str(steam_app_id or "")):
+        log_error("启动游戏失败: 非法 AppID（仅允许数字）")
+        return False
     try:
-        subprocess.Popen(f"start steam://run/{steam_app_id}", shell=True)
+        os.startfile(f"steam://run/{steam_app_id}")
         log(f"已请求启动游戏 (steam://run/{steam_app_id})")
         return True
     except Exception as e:
